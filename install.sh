@@ -43,7 +43,7 @@ disable_dnf_syncthing() {
 
 home_manager_switch() {
   log "Applying Home Manager configuration"
-  nix run home-manager -- switch --flake "$DOTFILES#tknkaa" -b hm-backup
+  NIX_CONFIG="warn-dirty = false" nix run home-manager -- switch --flake "$DOTFILES#tknkaa" -b hm-backup
 }
 
 install_user_tools() {

@@ -22,6 +22,8 @@ in
   };
 
   programs.home-manager.enable = true;
+  home.enableNixpkgsReleaseCheck = false;
+  news.display = "silent";
 
   targets.genericLinux.enable = true;
   fonts.fontconfig.enable = true;
