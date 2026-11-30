@@ -47,7 +47,6 @@ config.local*
 
 .cache/
 .local/
-!/bin/.local/
 .python_history
 .config/netlify/
 

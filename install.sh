@@ -4,14 +4,12 @@ set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 DNF_PACKAGES=(
-  ptyxis zsh stow
+  ptyxis zsh
   gcc make openssl-devel libxcrypt-compat
   google-chrome-stable
   podman podman-docker podman-compose
   fcitx5 fcitx5-mozc fcitx5-autostart fcitx5-configtool
 )
-
-STOW_PACKAGES=(zsh git starship herdr nvim claude opencode fcitx5 mimeapps bin worktrunk)
 
 COOLIFY_VERSION=v1.11.0
 K6_MQTT_K6_VERSION=v1.8.2

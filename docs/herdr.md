@@ -2,7 +2,7 @@
 
 [herdr](https://herdr.dev/) is a tmux-like, agent-aware terminal multiplexer
 that runs *inside* the terminal (Ptyxis). It owns **both tab and pane control**,
-so everything is driven through herdr's prefix key. The config lives in `herdr/.config/herdr/config.toml`.
+so everything is driven through herdr's prefix key. The config lives in `config/herdr/config.toml`.
 
 The **prefix is `Ctrl+a`** — press it, release, then the action key:
 

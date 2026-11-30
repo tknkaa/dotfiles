@@ -18,11 +18,18 @@ After editing `home.nix`, run `./install.sh switch`.
 
 ## Layout
 
-Each top-level directory (`zsh`, `git`, `nvim`, `claude`, ...) mirrors `$HOME`.
-`home.nix` links every file in the directories listed in `linkPackages`
-with `mkOutOfStoreSymlink`, so editing `~/.config/...` edits the repo directly
-and new files need only `./install.sh switch`. The repo must live at
-`~/ghq/github.com/tknkaa/dotfiles`.
+```
+flake.nix, home.nix   packages and links
+config/<tool>/        config files (zsh, git, nvim, claude, herdr, ...)
+bin/                  scripts linked into ~/.local/bin
+nix/                  local packages
+```
+
+`home.nix` maps each file to its place under `$HOME` with `mkOutOfStoreSymlink`,
+so editing `~/.config/...` edits the repo directly. `config/claude` and
+`config/opencode` are linked file by file, so new files there need only
+`./install.sh switch`; elsewhere add the mapping to `home.nix`. The repo must
+live at `~/ghq/github.com/tknkaa/dotfiles`.
 
 npm tools missing from nixpkgs (`cf`, `difit`) are built from `nix/npm-tools/` (package.json + lockfile).
 Still installed by `install.sh`: coolify-cli, k6-mqtt.

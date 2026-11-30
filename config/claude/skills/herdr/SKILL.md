@@ -92,6 +92,6 @@ herdr worktree remove --workspace ID
 ## Config
 
 herdr's own `config.toml` (keybindings, theme, notifications) is versioned
-in this dotfiles repo at `herdr/.config/herdr/config.toml` — see that repo's
+in this dotfiles repo at `config/herdr/config.toml` — see that repo's
 `README.md` for how to edit and apply it. This skill is about driving
 herdr, not configuring it.

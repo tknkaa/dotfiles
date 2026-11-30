@@ -2,24 +2,38 @@
 
 let
   repo = "${config.home.homeDirectory}/ghq/github.com/tknkaa/dotfiles";
+  link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
 
-  linkPackages = [ "zsh" "git" "starship" "herdr" "nvim" "claude" "opencode" "fcitx5" "mimeapps" "bin" "worktrunk" ];
-
-  linksOf = pkg:
-    let root = ./. + "/${pkg}";
-    in map
+  linkFiles = target: dir:
+    let root = ./. + "/${dir}";
+    in lib.listToAttrs (map
       (file:
         let rel = lib.removePrefix (toString root + "/") (toString file);
-        in lib.nameValuePair rel { source = config.lib.file.mkOutOfStoreSymlink "${repo}/${pkg}/${rel}"; })
-      (lib.filesystem.listFilesRecursive root);
+        in lib.nameValuePair "${target}/${rel}" { source = link "${dir}/${rel}"; })
+      (lib.filesystem.listFilesRecursive root));
 in
 {
   home = {
     username = "tknkaa";
     homeDirectory = "/home/tknkaa";
     stateVersion = "25.11";
-    file = lib.listToAttrs (lib.concatMap linksOf linkPackages);
+    file = {
+      ".zshrc".source = link "config/zsh/zshrc";
+      ".local/bin/wt-setup-worktree.sh".source = link "bin/wt-setup-worktree.sh";
+    } // linkFiles ".claude" "config/claude";
   };
+
+  xdg.configFile = {
+    "git/config".source = link "config/git/config";
+    "starship.toml".source = link "config/starship/starship.toml";
+    "herdr/config.toml".source = link "config/herdr/config.toml";
+    "nvim/init.lua".source = link "config/nvim/init.lua";
+    "worktrunk/config.toml".source = link "config/worktrunk/config.toml";
+    "mimeapps.list".source = link "config/mimeapps/mimeapps.list";
+    "fcitx5/config".source = link "config/fcitx5/config";
+    "fcitx5/profile".source = link "config/fcitx5/profile";
+    "environment.d/fcitx5.conf".source = link "config/fcitx5/environment.conf";
+  } // linkFiles "opencode" "config/opencode";
 
   programs.home-manager.enable = true;
   home.enableNixpkgsReleaseCheck = false;
