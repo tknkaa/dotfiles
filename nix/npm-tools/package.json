@@ -1,0 +1,9 @@
+{
+  "name": "npm-tools",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "cf": "1.0.0-rc.6",
+    "difit": "5.0.12"
+  }
+}

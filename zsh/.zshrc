@@ -1,13 +1,18 @@
 
+[ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ] &&
+  . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+[ -e "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ] &&
+  . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
+
 typeset -U path
 path=(
+  "$HOME/.nix-profile/bin"
   "$HOME/.local/bin"
   "$HOME/.cargo/bin"
   "$HOME/.elan/bin"
   "$HOME/go/bin"
   "$HOME/.bun/bin"
   "$HOME/.npm-global/bin"
-  "$HOME/.tfenv/bin"
   $path
 )
 
@@ -23,8 +28,8 @@ bindkey -e
 
 autoload -Uz compinit && compinit
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+export NPM_CONFIG_PREFIX="$HOME/.npm-global"
+export TFENV_CONFIG_DIR="$HOME/.tfenv"
 
 [ -f "$HOME/.config/secrets.env" ] && . "$HOME/.config/secrets.env"
 
@@ -80,11 +85,9 @@ command -v direnv   >/dev/null && eval "$(direnv hook zsh)"
 command -v starship >/dev/null && eval "$(starship init zsh)"
 command -v wt       >/dev/null && eval "$(command wt config shell init zsh)"
 
-[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] &&
-  . /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-[ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] &&
-  . /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+[ -f $HOME/.nix-profile/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] &&
+  . $HOME/.nix-profile/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[ -f $HOME/.nix-profile/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] &&
+  . $HOME/.nix-profile/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 command -v zoxide   >/dev/null && eval "$(zoxide init zsh --cmd cd)"
-
-export PATH="/home/tknkaa/.local/bin:$PATH"

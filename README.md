@@ -1,42 +1,31 @@
 # dotfiles
 
 Fedora (GNOME / Wayland) setup: Ptyxis + herdr + Neovim + zsh.
-Configs are symlinked into `$HOME` with [GNU Stow](https://www.gnu.org/software/stow/);
-packages are installed by `install.sh`.
-
-The previous NixOS / home-manager setup is kept in git history (tag `nix`).
+CLI tools, fonts and config links are managed by [Home Manager](https://github.com/nix-community/home-manager)
+(standalone, `flake.nix` / `home.nix`). dnf only installs what has to live in the system:
+zsh (login shell), Ptyxis, Chrome, podman, fcitx5, and the C toolchain.
 
 ## Setup
 
 ```sh
-git clone git@github.com:tknkaa/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-./install.sh   # dnf/COPR packages, cloud CLIs, herdr, rustup, nvm + Node, npm CLIs, tfenv, Nerd Fonts, stow, login shell
-./gnome.sh     # Caps→Ctrl, cursor theme, keyboard layout (Mozc runs via fcitx5), Ptyxis font + VS Code palette
+ghq get tknkaa/dotfiles
+cd ~/ghq/github.com/tknkaa/dotfiles
+./install.sh   # dnf, Nix, home-manager switch, rust toolchain, npm leftovers, login shell
+./gnome.sh     # Caps→Ctrl, cursor theme, keyboard layout, Ptyxis font + palette
 ```
 
-Then log out and back in (login shell becomes zsh).
+After editing `home.nix`, run `./install.sh switch`.
 
 ## Layout
 
-Each top-level directory is a stow package whose contents mirror `$HOME`:
+Each top-level directory (`zsh`, `git`, `nvim`, `claude`, ...) mirrors `$HOME`.
+`home.nix` links every file in the directories listed in `linkPackages`
+with `mkOutOfStoreSymlink`, so editing `~/.config/...` edits the repo directly
+and new files need only `./install.sh switch`. The repo must live at
+`~/ghq/github.com/tknkaa/dotfiles`.
 
-| Package    | Links to                                |
-| ---------- | --------------------------------------- |
-| `zsh`      | `~/.zshrc`                              |
-| `git`      | `~/.config/git/config`                  |
-| `starship` | `~/.config/starship.toml`               |
-| `herdr`    | `~/.config/herdr/config.toml`           |
-| `nvim`     | `~/.config/nvim/init.lua`               |
-| `claude`   | `~/.claude/skills/herdr/SKILL.md`       |
-| `opencode` | `~/.config/opencode/opencode.jsonc`     |
-| `fcitx5`   | `~/.config/fcitx5/`, `~/.config/environment.d/fcitx5.conf` |
-| `mimeapps` | `~/.config/mimeapps.list` (default apps: PDF/HTML → Chrome) |
-
-Because these are symlinks, editing `~/.config/...` edits the repo directly.
-
-To add a new config: create `<pkg>/<path relative to $HOME>`, add `<pkg>` to
-`STOW_PACKAGES` in `install.sh`, and run `./install.sh stow`.
+npm tools missing from nixpkgs (`cf`, `difit`) are built from `nix/npm-tools/` (package.json + lockfile).
+Still installed by `install.sh`: coolify-cli, k6-mqtt.
 
 ## Files kept out of the repo
 

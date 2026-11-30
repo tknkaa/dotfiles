@@ -54,3 +54,4 @@ config.local*
 logs/
 tmp/
 
+!flake.lock

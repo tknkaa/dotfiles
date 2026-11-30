@@ -66,7 +66,8 @@ grep -qxF '/.tmp/' "$common/info/exclude" 2>/dev/null || echo '/.tmp/' >> "$comm
 
 # ツールのインストール
 
-- npm でグローバルにツールを入れるときは `npm install -g` を直接実行せず、dotfiles の `install.sh` の `NPM_GLOBAL_PACKAGES` に追記して dotfiles 経由で入れる。そうしないと環境を再構築したときに再現できない。
+- ツールは dotfiles の `home.nix` の `home.packages` に追記して `./install.sh switch` で入れる。nixpkgs に無いものだけ別の方法を使う。
+- nixpkgs に無い npm のツールは `npm install -g` せず、dotfiles の `nix/npm-tools/package.json` に足して lockfile と `npmDepsHash` を更新する。
 
 # ブラウザ操作
 
