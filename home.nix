@@ -98,7 +98,10 @@ in
     opencode
     shopify-cli
     marp-cli
-    agent-browser
+    # claude-code の wrapper が LD_LIBRARY_PATH に nix の alsa-lib を入れ、それを継いだ Chrome が nix の glibc を読んで落ちるため外す
+    (writeShellScriptBin "agent-browser" ''
+      exec env -u LD_LIBRARY_PATH ${agent-browser}/bin/agent-browser "$@"
+    '')
     (callPackage ./nix/npm-tools { })
 
     nerd-fonts.jetbrains-mono
