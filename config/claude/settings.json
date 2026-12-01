@@ -3,20 +3,7 @@
     "commit": "",
     "pr": ""
   },
-  "model": "opus",
-  "enabledPlugins": {
-    "gopls-lsp@claude-plugins-official": true,
-    "shopify-ai-toolkit@claude-plugins-official": true
-  },
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "low"
-    },
-    "claude-sonnet-5-5": {
-      "effortLevel": "medium"
-    }
-  },
-  "theme": "dark",
+  "model": "sonnet",
   "hooks": {
     "Stop": [
       {
@@ -48,5 +35,20 @@
         ]
       }
     ]
-  }
+  },
+  "enabledPlugins": {
+    "gopls-lsp@claude-plugins-official": true,
+    "shopify-ai-toolkit@claude-plugins-official": true
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "medium"
+    }
+  },
+  "promptSuggestionEnabled": false,
+  "theme": "dark",
+  "agentPushNotifEnabled": true
 }
