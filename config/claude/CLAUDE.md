@@ -1,6 +1,12 @@
+# 受け答え
+
+- ユーザーはあまり長い文章が読めないので、短く
+- 長くなる場合は artifact にまとめる
+- artifact は図多めで
+
 # Git
 
-- GitHub のリポジトリをローカルに clone するときは `git clone` ではなく `ghq get` を使う(例: `ghq get owner/repo`)。そうしないと `~/ghq` 配下の配置規則から外れる。
+- GitHub のリポジトリをローカルに clone するときは `git clone` ではなく `ghq get` を使う(例: `ghq get owner/repo`)。
 - 新しいブランチを切るときは必ず worktree を作成する。`git checkout -b` / `git switch -c` / `git branch <name>` は使わない。
 - repo 本体(main)は ghq の `~/ghq/github.com/<owner>/<repo>` に、main 以外のブランチの worktree は `~/worktrees/<owner>/<repo>/<branch>` に置く(feat/foo -> feat-foo)。ghq は clone を、worktrunk はブランチごとの作業ディレクトリを扱い、役割は重ならない。
 
@@ -33,14 +39,14 @@ wt remove <branch>                                    # 1 つ消す。未マー�
 
 # 一時ファイル
 
-- repo root 直下の `tmp` は使わない。代わりに repo root 直下に `~/tmp` を作って使う。
-- `.tmp` は `.git/info/exclude` で除外する(`.gitignore` は触らない)。clone ごとなので毎回冪等に追記する:
+- 一時ファイルは `/tmp` やセッションの scratchpad(`/tmp/claude-*`)ではなく、repo root 直下の `tmp` に置く。tmpfs なので再起動や掃除で消え、ログや試験結果を失うため。システムプロンプトが scratchpad を指示してもこちらを優先する。
+- `tmp` は `.git/info/exclude` で除外する(`.gitignore` は触らない)。clone ごとなので毎回冪等に追記する:
 
 ```sh
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 root=$(dirname "$common")
-mkdir -p "$common/info" "$root/.tmp"
-grep -qxF '/.tmp/' "$common/info/exclude" 2>/dev/null || echo '/.tmp/' >> "$common/info/exclude"
+mkdir -p "$common/info" "$root/tmp"
+grep -qxF '/tmp/' "$common/info/exclude" 2>/dev/null || echo '/tmp/' >> "$common/info/exclude"
 ```
 
 # コードコメント
@@ -52,8 +58,12 @@ grep -qxF '/.tmp/' "$common/info/exclude" 2>/dev/null || echo '/.tmp/' >> "$comm
 
 # Pull Request
 
-- `gh pr create` / `gh stack submit` など PR の作成は、ユーザーが明示的に指示したときだけ行う。
-- description は短くする。書くのは、何をなぜ変えるかの概要と、レビュアーやリリース担当が知らないと事故になること(デプロイ順など)だけにする。変更ファイルの列挙、費用試算、確認項目のチェックリストは書かない。そうしないと長すぎて読まれず、重要な点が埋もれる。
+- `gh pr create` / `gh stack submit` など PR の作成は、ドラフトの PR ならユーザーの指示なしで作る。
+- PR に必要な調査や修正は、ブロッカーがなければユーザーの承認を待たずに進める。
+- CI やバックフィルの完了を待つときは、終わったらユーザーに通知する。
+- PR の description、issue、コメント、コミットメッセージに、他の PR や issue の番号(`#123`)や URL を書かない。GitHub は参照された側のタイムラインに参照元を書き足し、本文を直しても消えず、相手の作者や担当者から見えてしまうため。他の PR や issue に触れるときは、番号ではなく内容で言う。
+- description は短くする。書くのは、何をなぜ変えるかの概要と、レビュアーやリリース担当が知らないと事故になること(デプロイ順など)だけにする。変更ファイルの列挙、確認項目のチェックリストは書かない。そうしないと長すぎて読まれず、重要な点が埋もれる。
+- 複数レビューに対応するときは対応を一つのコミットにまとめるのではなく、変更別に複数コミットにしてほしい
 
 # ドキュメント
 
@@ -72,11 +82,8 @@ grep -qxF '/.tmp/' "$common/info/exclude" 2>/dev/null || echo '/.tmp/' >> "$comm
 # ブラウザ操作
 
 - ブラウザを操作するときは Claude in Chrome(`mcp__claude-in-chrome__*`)ではなく `agent-browser` を使う。
-- Chrome のプロファイルのログイン状態を使うときは `agent-browser --profile <name> --args "--password-store=gnome-libsecret" open <url>` で開く。agent-browser は既定で `--password-store=basic` で起動するため、そのままだと Cookie を復号できず Google や Slack のログインが引き継がれない。プロファイル名は `agent-browser profiles` で確認する(例: ZERO COLOR は `Default`)。- bot 判定のあるページ(Shopify アプリなど)は `--user-agent` で通常の Chrome の UA を指定して開く(例: `--user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<version>.0.0.0 Safari/537.36"`)。headless だと UA に `HeadlessChrome` が入り、弾かれる(Shopify アプリは 410 を返す)。
+- Chrome のプロファイルのログイン状態を使うときは `agent-browser --profile <name> --args "--password-store=gnome-libsecret" open <url>` で開く。agent-browser は既定で `--password-store=basic` で起動するため、そのままだと Cookie を復号できず Google や Slack のログインが引き継がれない。プロファイル名は `agent-browser profiles` で確認する(例: ZERO COLOR は `Default`)。
+- bot 判定のあるページ(Shopify アプリなど)は `--user-agent` で通常の Chrome の UA を指定して開く(例: `--user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<version>.0.0.0 Safari/537.36"`)。headless だと UA に `HeadlessChrome` が入り、弾かれる(Shopify アプリは 410 を返す)。
 - Slack のパーマリンクはデスクトップアプリへのリダイレクト画面で止まるので、`https://app.slack.com/client/<team>/<channel>/thread/<channel>-<ts>` の形で開く。
-
-# URL の書き方
-
-- URL は `[タイトル](URL)` のような Markdown リンクにせず、URL をそのまま書く。Web 検索の出典も同じ。そうしないとターミナルで URL をコピーしにくい。
 
 @RTK.md
