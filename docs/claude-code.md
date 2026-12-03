@@ -1,15 +1,15 @@
 # Claude Code
 
-## 改行
+## Newline
 
-**Shift+Enter では改行できない。`Ctrl+J` を使う。**
+Shift+Enter does not insert a newline. Use `Ctrl+J`.
 
-Ptyxis (VTE) は Shift+Enter を Enter と同じ `\r` として送り、Kitty keyboard
-protocol / modifyOtherKeys にも非対応。herdr や Claude Code の設定では区別できない。
+Ptyxis (VTE) sends Shift+Enter as the same `\r` as Enter and supports neither the Kitty keyboard
+protocol nor modifyOtherKeys. Neither herdr nor Claude Code settings can tell them apart.
 
-| 方法          | 操作                         |
-| ------------- | ---------------------------- |
-| `Ctrl+J`      | そのまま改行                 |
-| `\` + Enter   | 行末に `\` を打って Enter   |
+| Method        | How                                   |
+| ------------- | ------------------------------------- |
+| `Ctrl+J`      | Inserts a newline directly            |
+| `\` + Enter   | Type `\` at the end of the line, then Enter |
 
-Shift+Enter を使いたい場合は Kitty protocol 対応の端末 (Ghostty, kitty, WezTerm, foot など) に替える。
+To use Shift+Enter, switch to a terminal that supports the Kitty protocol (Ghostty, kitty, WezTerm, foot, etc.).

@@ -1,30 +1,30 @@
 ---
 name: grilling
-description: 計画・決定・アイデアについてユーザーを徹底的に質問攻めにする。思考をストレステストしたいとき、または「grill」系のトリガーフレーズが使われたときに使う。
+description: Grill the user relentlessly about a plan, decision, or idea. Use when they want to stress-test their thinking, or when a "grill" trigger phrase is used.
 ---
 
-<!-- Japanese translation of mattpocock/skills (MIT, see LICENSE) -->
+<!-- Adapted from mattpocock/skills (MIT, see LICENSE) -->
 
-共通理解に至るまで、ユーザーを徹底的にインタビューする。対象を**設計ツリー**として捉える。すべての決定は、そこから枝分かれする別の決定を持つ。
+Interview the user relentlessly until you reach a shared understanding. Treat the subject as a design tree: every decision has further decisions branching off it.
 
-ツリーを**ラウンド**で進める。**フロンティア**とは、前提がすべて確定済みの決定、つまりまだ聞いていない答えを推測せずに _今_ 聞ける質問のこと。1ラウンドでフロンティア全体を聞く。各質問に番号を振り、推奨回答を添える。その後、次のラウンドに進む前にユーザーの回答を待つ。
+Walk the tree in rounds. The frontier is every decision whose prerequisites are all settled, that is, every question you can ask now without guessing an answer you have not heard yet. In each round, ask the whole frontier. Number each question and give a recommended answer. Then wait for the user's answers before the next round.
 
-ラウンドは次の形式にする:
+Format each round like this:
 
 ```
-❓ **Q1** - **<質問タイトル>**: <質問本文。複数段落や選択肢を含んでもよい>
+❓ **Q1** - **<question title>**: <question body; may include multiple paragraphs or options>
 
-➡️ <推奨回答>
+➡️ <recommended answer>
 
 ---
 
-❓ **Q2** - **<質問タイトル>**: <質問本文。複数段落や選択肢を含んでもよい>
+❓ **Q2** - **<question title>**: <question body; may include multiple paragraphs or options>
 
-➡️ <推奨回答>
+➡️ <recommended answer>
 ```
 
-ユーザーが答えるたびにツリーの形が変わる。確定した決定がフロンティアを外側へ押し広げ、それに依存していた質問が聞けるようになる。フロンティアを再計算して次のラウンドを聞く。同じラウンド内の未回答の質問に答えが依存する質問は、このラウンドではなく _後の_ ラウンドに回す。
+Each answer reshapes the tree. Settled decisions push the frontier outward and unlock the questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on an unanswered question in the same round goes in a later round, not this one.
 
-_事実_ を調べるのはユーザーではなくあなたの仕事。フロンティアの質問が環境（ファイルシステム、ツールなど）の事実を必要とするときは、サブエージェントに調べさせる。自分で調べられることをユーザーに聞かない。調査完了を待ってブロックしない。実行中の調査は未確定の前提なので、その下流の質問だけが報告を待ち、フロンティアの残りは今すぐ聞く。_決定_ はユーザーのもの。決定はユーザーに提示して回答を待つ。
+Looking up facts is your job, not the user's. When a frontier question needs a fact about the environment (filesystem, tools, etc.), have a subagent look it up. Do not ask the user what you can find out yourself. Do not block on the investigation: a running investigation is an unsettled prerequisite, so only the questions downstream of it wait for the report, and you ask the rest of the frontier now. Decisions belong to the user: present them and wait for the answer.
 
-フロンティアが空になったら終了。設計ツリーのすべての枝を訪れ、暗黙のまま残った前提がない状態を指す。共通理解に達したとユーザーが確認するまで、その内容に基づいて行動しない。
+You are done when the frontier is empty: every branch of the design tree has been visited and no assumption is left implicit. Do not act on the result until the user confirms you have reached a shared understanding.

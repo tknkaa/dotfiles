@@ -12,7 +12,7 @@ The **prefix is `Ctrl+a`** — press it, release, then the action key:
 | Close tab     | `Ctrl+a` `x`  |     | Split down       | `Ctrl+a` `s`  |
 | Previous tab  | `Ctrl+a` `u`  |     | Focus pane ←     | `Ctrl+a` `h`  |
 | Next tab      | `Ctrl+a` `i`  |     | Focus pane ↓     | `Ctrl+a` `j`  |
-| Zoom (全画面) | `Ctrl+a` `n`  |     | Focus pane ↑     | `Ctrl+a` `k`  |
+| Zoom (full)    | `Ctrl+a` `n`  |     | Focus pane ↑     | `Ctrl+a` `k`  |
 |               |               |     | Focus pane →     | `Ctrl+a` `l`  |
 |               |               |     | Close pane       | `Ctrl+a` `d`  |
 

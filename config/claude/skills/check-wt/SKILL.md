@@ -1,32 +1,32 @@
 ---
 name: check-wt
-description: worktree を herdr の新しいタブで開く。ブランチ名または worktree パスを受け取り、無ければ `wt switch` で作ってから、その worktree を cwd にしたタブを作る。「worktree を別タブで開いて」「このブランチを新しいタブで」「check-wt」などで使う。
+description: Open a worktree in a new herdr tab. Takes a branch name or worktree path, creates the worktree with `wt switch` if it does not exist, then creates a tab whose cwd is that worktree. Use for "open the worktree in another tab", "open this branch in a new tab", "check-wt", and similar.
 ---
 
-worktree を herdr の別タブで開く。
+Open a worktree in a separate herdr tab.
 
-## 手順
+## Steps
 
-1. 対象を決める。args にブランチ名かパスがあればそれを使う。無ければユーザーに聞く。
-2. worktree のパスを得る。
-   - `wt list` で既存の worktree を探す。
-   - 無ければ `wt switch <branch> --no-cd`(新しいブランチなら `--create` も付ける)で作り、`wt list` でパスを確認する(CLAUDE.md の worktree ルールに従う)。コピーやインストールで何をしたかもユーザーに伝える。
-3. タブを作る。ラベルはブランチ名にする(タブ一覧で見分けるため)。
+1. Decide the target. Use the branch name or path from args if given. Otherwise ask the user.
+2. Get the worktree path.
+   - Look for an existing worktree with `wt list`.
+   - If there is none, create it with `wt switch <branch> --no-cd` (add `--create` for a new branch) and confirm the path with `wt list` (follow the worktree rules in CLAUDE.md). Also tell the user what the copy and install steps did.
+3. Create the tab. Use the branch name as the label so tabs are easy to tell apart.
 
    ```sh
    herdr tab create --cwd "<path>" --label "<branch>" --focus
    ```
 
-   ユーザーが「フォーカスは移さないで」と言ったら `--no-focus` にする。
-4. ユーザーが Claude などのコマンドを起動したいと言ったときだけ、作ったタブのペインで実行する。ペイン ID は `herdr pane list` で cwd が一致するものを探す。
+   If the user says not to move focus, use `--no-focus`.
+4. Only when the user wants to start a command such as Claude, run it in the new tab's pane. Find the pane ID with `herdr pane list` by matching the cwd.
 
    ```sh
    herdr pane run <pane_id> "claude"
    ```
 
-5. worktree のパスと作ったタブの ID をユーザーに伝える。
+5. Tell the user the worktree path and the ID of the tab you created.
 
-## 注意
+## Notes
 
-- `git worktree add` は直接使わない。必ず `wt` を使う。
-- herdr の外で動いているとき(`herdr status` が失敗するとき)はタブを作れないので、パスだけ伝える。
+- Do not use `git worktree add` directly. Always use `wt`.
+- When running outside herdr (`herdr status` fails), you cannot create a tab, so just tell the user the path.

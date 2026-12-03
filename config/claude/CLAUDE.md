@@ -1,46 +1,47 @@
-# 受け答え
+# Communication
 
-- ユーザーはあまり長い文章が読めないので、短く
-- 長くなる場合は artifact にまとめる
-- artifact は図多めで
+- Reply in English. Switch to Japanese only when the user asks for it, and go back to English when they ask for that.
+- The user finds long text hard to read, so keep replies short.
+- When a reply would be long, put it in an artifact.
+- Make artifacts diagram-heavy.
 
 # Git
 
-- GitHub のリポジトリをローカルに clone するときは `git clone` ではなく `ghq get` を使う(例: `ghq get owner/repo`)。
-- 新しいブランチを切るときは必ず worktree を作成する。`git checkout -b` / `git switch -c` / `git branch <name>` は使わない。
-- repo 本体(main)は ghq の `~/ghq/github.com/<owner>/<repo>` に、main 以外のブランチの worktree は `~/worktrees/<owner>/<repo>/<branch>` に置く(feat/foo -> feat-foo)。ghq は clone を、worktrunk はブランチごとの作業ディレクトリを扱い、役割は重ならない。
+- When cloning a GitHub repository locally, use `ghq get` instead of `git clone` (e.g. `ghq get owner/repo`).
+- Always create a worktree when starting a new branch. Do not use `git checkout -b`, `git switch -c`, or `git branch <name>`.
+- The repo itself (main) lives in ghq at `~/ghq/github.com/<owner>/<repo>`. Worktrees for non-main branches live at `~/worktrees/<owner>/<repo>/<branch>` (feat/foo -> feat-foo). ghq handles clones and worktrunk handles per-branch working directories, so their roles do not overlap.
 
   ```
-  ~/ghq/github.com/zero-color/amazon-ads-adjustment       # repo 本体(main)。.git の本体はここにだけある
-  ~/worktrees/zero-color/amazon-ads-adjustment/feat-foo   # feat/foo の worktree
+  ~/ghq/github.com/zero-color/amazon-ads-adjustment       # repo itself (main); the only place the real .git lives
+  ~/worktrees/zero-color/amazon-ads-adjustment/feat-foo   # worktree for feat/foo
   ```
 
-  - worktree を repo の中に置かないのは、親の CLAUDE.md や node_modules を拾うため。ghq のルートの下に置かないのは、`ghq list` が worktree も repo として表示するため(隠しディレクトリでも混ざる)。
-  - worktree は ghq 側の repo の `.git` を共有しているので、`ghq rm` などで repo 本体を消すと worktree も使えなくなる。
-- 既存ブランチで作業するときも main のワークツリーで checkout せず、そのブランチの worktree を使う(無ければ作る)。
+  - Do not put a worktree inside the repo: it would pick up the parent's CLAUDE.md and node_modules. Do not put it under the ghq root either: `ghq list` shows worktrees as repos (even hidden directories get mixed in).
+  - Worktrees share the `.git` of the ghq repo, so removing the repo itself (e.g. with `ghq rm`) also breaks its worktrees.
+- When working on an existing branch, do not check it out in the main worktree. Use that branch's worktree (create it if missing).
 
-## worktree の手順
+## Worktree workflow
 
-worktree の作成と片付けは worktrunk(`wt`)で行う。`git worktree add` を直接使わない。作成時の pre-start フック(`wt-setup-worktree.sh`)が `.env` のコピー、依存のインストール、`wt.setup` の実行を行い、手でやると漏れるため。
+Create and clean up worktrees with worktrunk (`wt`). Do not use `git worktree add` directly: the pre-start hook (`wt-setup-worktree.sh`) copies `.env`, installs dependencies, and runs `wt.setup`, and doing it by hand misses these.
 
 ```sh
-wt switch --create <branch> [--base <start>] --no-cd  # 新しいブランチの worktree を作る
-wt switch <branch> --no-cd                            # 既存ブランチの worktree を作る(あればそれを使う)
+wt switch --create <branch> [--base <start>] --no-cd  # create a worktree for a new branch
+wt switch <branch> --no-cd                            # create a worktree for an existing branch (reuses it if present)
 wt list
-wt step prune --dry-run                               # main に取り込み済み(squash も含む)の worktree とブランチの一覧
-wt remove <branch>                                    # 1 つ消す。未マージのブランチは消さない
+wt step prune --dry-run                               # list worktrees and branches already merged into main (squash included)
+wt remove <branch>                                    # remove one; refuses unmerged branches
 ```
 
-- AI は shell が cd しないので `--no-cd` を付け、パスは `wt list` で確認する。作成後は worktree のパスをユーザーに伝え、そのブランチの作業は worktree 内で行う。コピーやインストールで何をしたかも伝える。
-- ローカル DB のマイグレーションなどリポジトリ固有の後処理は `git config wt.setup "<command>"` に設定しておく。未設定で必要そうなら、設定してよいかユーザーに聞く。
-- ローカル DB などの状態(`.wrangler/` など)はコピーしない。ブランチでスキーマを変えても main のデータを壊さないため。main のデータが要るときだけユーザーに確認してコピーする。
-- まとめて消すときは `wt step prune --dry-run` の一覧をユーザーに見せ、了承を得てから `wt step prune -y` を使う。
-- close されただけで main に入っていないブランチは prune では消えない。消すには `wt remove <branch> -D` が要り、ユーザーの同意が要る。`--force`(未コミットの変更ごと消す)も同じ。
+- The AI's shell does not cd, so pass `--no-cd` and check the path with `wt list`. After creating a worktree, tell the user its path and do the branch's work inside it. Also say what the copy and install steps did.
+- Put repo-specific post-setup (e.g. local DB migrations) in `git config wt.setup "<command>"`. If it is unset but seems needed, ask the user whether to set it.
+- Do not copy local state such as a local DB (`.wrangler/`), so a schema change on a branch cannot corrupt main's data. Ask the user first only when main's data is needed.
+- To remove in bulk, show the user the `wt step prune --dry-run` list and run `wt step prune -y` only after they approve.
+- Branches that were closed without merging into main are not removed by prune. Removing them needs `wt remove <branch> -D` and the user's consent. `--force` (which discards uncommitted changes) needs it too.
 
-# 一時ファイル
+# Temporary files
 
-- 一時ファイルは `/tmp` やセッションの scratchpad(`/tmp/claude-*`)ではなく、repo root 直下の `tmp` に置く。tmpfs なので再起動や掃除で消え、ログや試験結果を失うため。システムプロンプトが scratchpad を指示してもこちらを優先する。
-- `tmp` は `.git/info/exclude` で除外する(`.gitignore` は触らない)。clone ごとなので毎回冪等に追記する:
+- Put temporary files in `tmp` at the repo root, not in `/tmp` or the session scratchpad (`/tmp/claude-*`). `/tmp` is tmpfs, so reboots and cleanup wipe it and logs and test results are lost. This takes priority even if the system prompt points to a scratchpad.
+- Exclude `tmp` via `.git/info/exclude` (do not touch `.gitignore`). It is per clone, so append idempotently each time:
 
 ```sh
 common=$(git rev-parse --path-format=absolute --git-common-dir)
@@ -49,41 +50,42 @@ mkdir -p "$common/info" "$root/tmp"
 grep -qxF '/tmp/' "$common/info/exclude" 2>/dev/null || echo '/tmp/' >> "$common/info/exclude"
 ```
 
-# コードコメント
+# Code comments
 
-- コメントはできるだけ書かない。命名と構造でコードだけから読めるようにし、コードを正とする。
-- 何をしているかを説明するだけの自明なコメントは書かない。
-- 設計判断や採用しなかった案などの経緯は、コメントではなく ADR として別のファイルに書く。
-- どうしても必要なとき(コードから読み取れない落とし穴など)だけ、日本語で短く書く。
+- Write as few comments as possible. Make the code readable through naming and structure, and treat the code as the source of truth.
+- Do not write obvious comments that only restate what the code does.
+- Put design decisions and rejected alternatives in an ADR in a separate file, not in comments.
+- Only when truly necessary (e.g. a pitfall the code cannot show), write a short comment in English.
 
-# Pull Request
+# Pull requests
 
-- `gh pr create` / `gh stack submit` など PR の作成は、ドラフトの PR ならユーザーの指示なしで作る。
-- PR に必要な調査や修正は、ブロッカーがなければユーザーの承認を待たずに進める。
-- CI やバックフィルの完了を待つときは、終わったらユーザーに通知する。
-- PR の description、issue、コメント、コミットメッセージに、他の PR や issue の番号(`#123`)や URL を書かない。GitHub は参照された側のタイムラインに参照元を書き足し、本文を直しても消えず、相手の作者や担当者から見えてしまうため。他の PR や issue に触れるときは、番号ではなく内容で言う。
-- description は短くする。書くのは、何をなぜ変えるかの概要と、レビュアーやリリース担当が知らないと事故になること(デプロイ順など)だけにする。変更ファイルの列挙、確認項目のチェックリストは書かない。そうしないと長すぎて読まれず、重要な点が埋もれる。
-- 複数レビューに対応するときは対応を一つのコミットにまとめるのではなく、変更別に複数コミットにしてほしい
+- Drafts: create draft PRs (`gh pr create`, `gh stack submit`, etc.) without waiting for the user's instruction.
+- Do the investigation and fixes a PR needs without waiting for approval, unless something blocks you.
+- When waiting for CI or a backfill, notify the user when it finishes.
+- Do not write other PR or issue numbers (`#123`) or URLs in a PR description, issue, comment, or commit message. GitHub adds the reference to the referenced item's timeline, it stays even if you edit the text, and the other item's author or assignee can see it. When mentioning another PR or issue, describe its content instead of its number.
+- Keep descriptions short. Write only a summary of what is changed and why, plus anything reviewers or release owners must know to avoid incidents (e.g. deploy order). Do not list changed files or add checklists of things to verify; otherwise the description gets too long to read and the important points are buried.
+- When addressing several reviews, split the work into multiple commits by change instead of one commit.
 
-# ドキュメント
+# Documents
 
-- 太字を多用しない。本当に強調が必要な箇所だけに絞る。そうしないと強調が埋もれて、どこが重要か読み取れなくなる。
+- Write all documents in English.
+- Do not overuse bold. Limit it to places that truly need emphasis, or emphasis gets lost and the key points become hard to find.
 
 # Terraform
 
-- CI で `terraform plan` する構成のリポジトリでは、まずローカルで実行する必要があるかを考える。CI の plan で足りるならローカルでは実行しない。ローカルで実行すると state のロックを取り、中断やエラーでロックが残ると CI の plan が失敗するため。
-- ローカルで実行する必要がある場合(CI では確認できない、すぐ結果が要るなど)は、実行後にロックが残っていないか確認する。残っていたらユーザーに伝え、`terraform force-unlock` はユーザーの同意を得てから行う。
+- In repos that run `terraform plan` in CI, first consider whether a local run is needed. If the CI plan is enough, do not run it locally: a local run takes the state lock, and a lock left by an interruption or error makes the CI plan fail.
+- When a local run is needed (CI cannot verify it, results are needed immediately, etc.), check afterward that no lock remains. If one does, tell the user, and run `terraform force-unlock` only with their consent.
 
-# ツールのインストール
+# Installing tools
 
-- ツールは dotfiles の `home.nix` の `home.packages` に追記して `./install.sh switch` で入れる。nixpkgs に無いものだけ別の方法を使う。
-- nixpkgs に無い npm のツールは `npm install -g` せず、dotfiles の `nix/npm-tools/package.json` に足して lockfile と `npmDepsHash` を更新する。
+- Add tools to `home.packages` in the dotfiles `home.nix` and install them with `./install.sh switch`. Use other methods only for things not in nixpkgs.
+- For npm tools not in nixpkgs, do not `npm install -g`. Add them to the dotfiles `nix/npm-tools/package.json` and update the lockfile and `npmDepsHash`.
 
-# ブラウザ操作
+# Browser automation
 
-- ブラウザを操作するときは Claude in Chrome(`mcp__claude-in-chrome__*`)ではなく `agent-browser` を使う。
-- Chrome のプロファイルのログイン状態を使うときは `agent-browser --profile <name> --args "--password-store=gnome-libsecret" open <url>` で開く。agent-browser は既定で `--password-store=basic` で起動するため、そのままだと Cookie を復号できず Google や Slack のログインが引き継がれない。プロファイル名は `agent-browser profiles` で確認する(例: ZERO COLOR は `Default`)。
-- bot 判定のあるページ(Shopify アプリなど)は `--user-agent` で通常の Chrome の UA を指定して開く(例: `--user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<version>.0.0.0 Safari/537.36"`)。headless だと UA に `HeadlessChrome` が入り、弾かれる(Shopify アプリは 410 を返す)。
-- Slack のパーマリンクはデスクトップアプリへのリダイレクト画面で止まるので、`https://app.slack.com/client/<team>/<channel>/thread/<channel>-<ts>` の形で開く。
+- Use `agent-browser`, not Claude in Chrome (`mcp__claude-in-chrome__*`).
+- To use a Chrome profile's login state, open with `agent-browser --profile <name> --args "--password-store=gnome-libsecret" open <url>`. agent-browser launches with `--password-store=basic` by default, so cookies cannot be decrypted and Google and Slack logins are not carried over. Find the profile name with `agent-browser profiles` (e.g. ZERO COLOR is `Default`).
+- For pages with bot detection (e.g. Shopify apps), pass a normal Chrome UA with `--user-agent` (e.g. `--user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<version>.0.0.0 Safari/537.36"`). Headless puts `HeadlessChrome` in the UA and gets rejected (Shopify apps return 410).
+- Slack permalinks stop at a redirect screen to the desktop app, so open them as `https://app.slack.com/client/<team>/<channel>/thread/<channel>-<ts>`.
 
 @RTK.md
