@@ -6,6 +6,8 @@ gsettings set org.gnome.desktop.input-sources xkb-options "['caps:ctrl_modifier'
 gsettings set org.gnome.desktop.interface cursor-theme 'Adwaita'
 
 gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'jp')]"
+systemctl --user mask org.freedesktop.IBus.session.GNOME.service
+systemctl --user reset-failed
 
 gsettings set org.gnome.Ptyxis use-system-font false
 gsettings set org.gnome.Ptyxis font-name 'JetBrainsMono Nerd Font 13'
