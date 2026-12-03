@@ -13,7 +13,7 @@
   "agent": {
     "judge": {
       "mode": "primary",
-      "description": "bash コマンドが依頼に沿っているかを判定する(プラグイン専用)",
+      "description": "Judges whether a bash command matches the requests (plugin only)",
       "permission": { "*": "deny" }
     }
   }

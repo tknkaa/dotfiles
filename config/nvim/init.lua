@@ -129,7 +129,7 @@ require("lazy").setup({
 					goto_last = "",
 				},
 			})
-			vim.keymap.set("n", "<leader>gd", diff.toggle_overlay, { desc = "差分オーバーレイ切替" })
+			vim.keymap.set("n", "<leader>gd", diff.toggle_overlay, { desc = "Toggle diff overlay" })
 
 			local function set_diff_hl()
 				vim.api.nvim_set_hl(0, "MiniDiffOverChangeBuf", { link = "DiffAdd" })

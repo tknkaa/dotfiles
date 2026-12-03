@@ -98,7 +98,7 @@ in
     opencode
     shopify-cli
     marp-cli
-    # claude-code の wrapper が LD_LIBRARY_PATH に nix の alsa-lib を入れ、それを継いだ Chrome が nix の glibc を読んで落ちるため外す
+    # The claude-code wrapper puts nix alsa-lib in LD_LIBRARY_PATH; Chrome inherits it, loads nix glibc, and crashes, so unset it
     (writeShellScriptBin "agent-browser" ''
       exec env -u LD_LIBRARY_PATH ${agent-browser}/bin/agent-browser "$@"
     '')
