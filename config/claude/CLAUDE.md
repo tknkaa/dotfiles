@@ -1,9 +1,17 @@
 # Communication
 
-- Reply in English. Switch to Japanese only when the user asks for it, and go back to English when they ask for that.
+- Do not pad replies with parenthetical asides or trailing justifications ("I did X, because Y").
+- Reply in the language of the question: Japanese to Japanese, English to English.
+- Do not say "I have not checked the official docs". Check them.
+- Do not end a reply leaving needed checks undone and ask whether to check. Check first, then reply.
 - The user finds long text hard to read, so keep replies short.
-- When a reply would be long, put it in an artifact.
-- Make artifacts diagram-heavy.
+- When explaining something, never use the words or variables that are not defined before.
+- Check facts about external services (features, pricing, billing) in official docs before stating them. Do not answer from memory; if something cannot be verified, say so.
+- Never state an inference as fact. Mark it as a guess and say what it is based on.
+
+# Memory
+
+- Do not save rules or lessons to auto-memory. Write them in CLAUDE.md (this file for global rules, the repo's CLAUDE.md for project rules).
 
 # Git
 
@@ -37,6 +45,10 @@ wt remove <branch>                                    # remove one; refuses unme
 - Do not copy local state such as a local DB (`.wrangler/`), so a schema change on a branch cannot corrupt main's data. Ask the user first only when main's data is needed.
 - To remove in bulk, show the user the `wt step prune --dry-run` list and run `wt step prune -y` only after they approve.
 - Branches that were closed without merging into main are not removed by prune. Removing them needs `wt remove <branch> -D` and the user's consent. `--force` (which discards uncommitted changes) needs it too.
+
+# Heavy jobs
+
+- Do not run long or CPU-heavy jobs on the user's PC. Run them on GitHub Actions, Kaggle, or Colab instead.
 
 # Temporary files
 
@@ -84,8 +96,15 @@ grep -qxF '/tmp/' "$common/info/exclude" 2>/dev/null || echo '/tmp/' >> "$common
 # Browser automation
 
 - Use `agent-browser`, not Claude in Chrome (`mcp__claude-in-chrome__*`).
+- Without a session name, every Claude session shares the `default` agent-browser session, so relaunching or closing it kills another Claude's browser. Always pass `--session <repo-name>` (or set `AGENT_BROWSER_SESSION`). Before relaunching or closing, check `agent-browser session list`, and never touch a session you did not start.
 - To use a Chrome profile's login state, open with `agent-browser --profile <name> --args "--password-store=gnome-libsecret" open <url>`. agent-browser launches with `--password-store=basic` by default, so cookies cannot be decrypted and Google and Slack logins are not carried over. Find the profile name with `agent-browser profiles` (e.g. ZERO COLOR is `Default`).
 - For pages with bot detection (e.g. Shopify apps), pass a normal Chrome UA with `--user-agent` (e.g. `--user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<version>.0.0.0 Safari/537.36"`). Headless puts `HeadlessChrome` in the UA and gets rejected (Shopify apps return 410).
+- Never export browser state (`agent-browser state save`) and load Google cookies into another session. Google signs the account out of the main browser, and it refuses sign-in inside an automation-controlled browser ("This browser or app may not be secure"). If Google gets signed out: `agent-browser close`, ask the user to sign in in normal Chrome with that profile and quit Chrome, then relaunch with `--headed --profile <name> --args "--password-store=gnome-libsecret"`.
+- The user also browses in the agent-browser window. Act only in your own tab and switch back to the user's tab afterward.
 - Slack permalinks stop at a redirect screen to the desktop app, so open them as `https://app.slack.com/client/<team>/<channel>/thread/<channel>-<ts>`.
 
 @RTK.md
+
+# UI
+
+- Do not show placeholders such as "coming soon" for features that do not exist yet. Add a menu entry in the same change as its feature.
