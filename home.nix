@@ -2,6 +2,13 @@
 
 let
   repo = "${config.home.homeDirectory}/ghq/github.com/tknkaa/dotfiles";
+  bun = pkgs.bun.overrideAttrs (_: rec {
+    version = "1.5.0";
+    src = pkgs.fetchurl {
+      url = "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-linux-x64.zip";
+      hash = "sha256-qIJw1DASw90L9B8Zd691OFHDg7F5yImuHbqCLENTO44=";
+    };
+  });
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
 
   linkFiles = target: dir:
@@ -17,6 +24,8 @@ in
     username = "tknkaa";
     homeDirectory = "/home/tknkaa";
     stateVersion = "25.11";
+    # shopify-cli otherwise downloads cloudflared into its read-only /nix/store path.
+    sessionVariables.SHOPIFY_CLI_CLOUDFLARED_PATH = "${pkgs.cloudflared}/bin/cloudflared";
     file = {
       ".zshrc".source = link "config/zsh/zshrc";
       ".local/bin/wt-setup-worktree.sh".source = link "bin/wt-setup-worktree.sh";
@@ -44,7 +53,14 @@ in
 
   services.syncthing.enable = true;
 
+  programs.rex = {
+    enable = true;
+    sshGuard = false;
+  };
+
   home.packages = with pkgs; [
+    cloudflare-warp
+    gogcli
     neovim
     tree-sitter
     starship
@@ -71,6 +87,7 @@ in
 
     go
     gopls
+    phpactor
     rustup
     uv
     nodejs_latest
@@ -97,6 +114,7 @@ in
     codex
     opencode
     shopify-cli
+    cloudflared
     marp-cli
     # The claude-code wrapper puts nix alsa-lib in LD_LIBRARY_PATH; Chrome inherits it, loads nix glibc, and crashes, so unset it
     (writeShellScriptBin "agent-browser" ''
