@@ -50,6 +50,9 @@ require("lazy").setup({
 			"github/copilot.vim",
 			"nvim-lua/plenary.nvim",
 		},
+		opts = {
+			model = "auto",
+		},
 		keys = {
 			{ "<leader>cc", "<cmd>CopilotChat<CR>", desc = "CopilotChat" },
 			{ "<leader>ce", "<cmd>CopilotChatExplain<CR>", desc = "Explain code" },
@@ -176,6 +179,7 @@ require("lazy").setup({
 			vim.lsp.config.tinymist = { capabilities = capabilities }
 			vim.lsp.config.vue_ls = { capabilities = capabilities }
 			vim.lsp.config.terraformls = { capabilities = capabilities }
+			vim.lsp.config.phpactor = { capabilities = capabilities }
 
 			vim.lsp.config.ts_ls = {
 				capabilities = capabilities,
@@ -205,6 +209,7 @@ require("lazy").setup({
 				"tinymist",
 				"vue_ls",
 				"terraformls",
+				"phpactor",
 			})
 		end,
 	},
