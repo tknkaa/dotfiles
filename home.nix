@@ -35,6 +35,8 @@ in
   xdg.configFile = {
     "git/config".source = link "config/git/config";
     "starship.toml".source = link "config/starship/starship.toml";
+    "direnv/direnv.toml".source = link "config/direnv/direnv.toml";
+    "nix/nix.conf".source = link "config/nix/nix.conf";
     "herdr/config.toml".source = link "config/herdr/config.toml";
     "nvim/init.lua".source = link "config/nvim/init.lua";
     "worktrunk/config.toml".source = link "config/worktrunk/config.toml";
