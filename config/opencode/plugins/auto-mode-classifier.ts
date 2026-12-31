@@ -73,7 +73,7 @@ type Verdict = { allow: boolean; reason: string } | { error: string }
 
 const judge = async (requests: string, command: string, cwd: string): Promise<Verdict> => {
   const message = `${instruction}\n\n<cwd>${cwd}</cwd>\n<user_requests>\n${requests}\n</user_requests>\n<command>\n${command}\n</command>`
-  const proc = Bun.spawn(["opencode", "run", "--pure", "--agent", "judge", "-m", JUDGE_MODEL, message], {
+  const proc = Bun.spawn(["opencode", "run", "--standalone", "--agent", "judge", "-m", JUDGE_MODEL, message], {
     cwd,
     stdout: "pipe",
     stderr: "pipe",
@@ -84,10 +84,10 @@ const judge = async (requests: string, command: string, cwd: string): Promise<Ve
     timedOut = true
     proc.kill()
   }, TIMEOUT_MS)
-  const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited])
+  const [out, err, code] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited])
   clearTimeout(timer)
   if (timedOut) return { error: `classifier timed out after ${TIMEOUT_MS / 1000}s` }
-  if (code !== 0) return { error: `classifier failed to run (exit ${code})` }
+  if (code !== 0) return { error: `classifier failed to run (exit ${code}): ${(err || out).replace(/\x1b\[[0-9;]*m/g, "").trim().slice(-200)}` }
   const lines = out.replace(/\x1b\[[0-9;]*m/g, "").split("\n").map((l) => l.replace(/^[\s*#>`"'_-]+/, "").trim()).filter(Boolean)
   const idx = lines.findIndex((l) => /^(ALLOW|BLOCK)\b/i.test(l))
   if (idx < 0) return { error: `could not parse classifier output: ${out.slice(0, 200)}` }
