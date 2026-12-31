@@ -9,6 +9,12 @@
 - Check facts about external services (features, pricing, billing) in official docs before stating them. Do not answer from memory; if something cannot be verified, say so.
 - Never state an inference as fact. Mark it as a guess and say what it is based on.
 
+# Investigation
+
+- Finish an investigation in the first reply. Work out what the user ultimately wants to know (e.g. "is X stored?" usually means "can I stop X?") and answer that too.
+- Check every place the answer could live (code, IaC, official docs, CLI/API, UI) and trace each finding to its source. Do not stop at docs or config when the real state can be checked.
+- Do not leave "probably" or "should" in a reply when it can be verified. Verify it first; hedge only what truly cannot be checked, and say why.
+
 # Memory
 
 - Do not save rules or lessons to auto-memory. Write them in CLAUDE.md (this file for global rules, the repo's CLAUDE.md for project rules).
@@ -104,6 +110,10 @@ grep -qxF '/tmp/' "$common/info/exclude" 2>/dev/null || echo '/tmp/' >> "$common
 - Slack permalinks stop at a redirect screen to the desktop app, so open them as `https://app.slack.com/client/<team>/<channel>/thread/<channel>-<ts>`.
 
 @RTK.md
+
+# Artifacts
+
+- Do not publish pages that only the user will look at as Artifacts. Write the HTML file and give its full path. Publish only when the page is meant for others.
 
 # UI
 
