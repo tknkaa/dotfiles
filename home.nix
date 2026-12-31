@@ -55,6 +55,11 @@ in
 
   services.syncthing.enable = true;
 
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+
   programs.rex = {
     enable = true;
     sshGuard = false;
@@ -84,7 +89,6 @@ in
     xclip
     unzip
     dnsutils
-    direnv
     libnotify
 
     go
