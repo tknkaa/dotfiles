@@ -25,3 +25,9 @@ focus_pane_down = "prefix+j"
 focus_pane_up = "prefix+k"
 focus_pane_right = "prefix+l"
 close_pane = "prefix+d"
+
+[[keys.command]]
+key = "prefix+t"
+type = "plugin_action"
+command = "tknkaa.tsume.play"
+description = "tsume shogi"
